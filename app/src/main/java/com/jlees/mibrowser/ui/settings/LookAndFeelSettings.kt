@@ -120,7 +120,13 @@ private fun AppIconItem(vm: BrowserViewModel) {
                 val selected = vm.settings.appIcon == style
                 val (bg, fg) = com.jlees.mibrowser.launcher.appIconLook(style)
                 Column(
-                    Modifier.clip(RoundedCornerShape(16.dp)).touchable { vm.updateSettings { copy(appIcon = style) } }.padding(8.dp)
+                    Modifier.clip(RoundedCornerShape(16.dp)).touchable {
+                        if (vm.settings.appIcon != style) {
+                            vm.updateSettings { copy(appIcon = style) }
+                            // some phones' launchers (OPPO's, seen) miss the switch until they restart: say so at once
+                            com.jlees.mibrowser.ui.common.Notices.show("Icon changed. Restart if it doesn't show", long = true)
+                        }
+                    }.padding(8.dp)
                         .semantics(mergeDescendants = true) { contentDescription = "${style.label} app icon" + if (selected) ", chosen" else "" },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

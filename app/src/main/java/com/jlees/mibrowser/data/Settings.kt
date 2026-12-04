@@ -88,11 +88,18 @@ interface Choice { val label: String }
 /** The tab menu's quick tiles ("This tab"), in the order they show; rearranged by dragging them. */
 @Serializable enum class QuickTile {
     @SerialName("desktop") DESKTOP, @SerialName("reader") READER, @SerialName("find") FIND, @SerialName("ads") ADS, @SerialName("group") GROUP,
-    @SerialName("container") CONTAINER;
+    @SerialName("container") CONTAINER,
+    /** Shown only with Swipe Sideways on Switch Tabs, when the Pill's swipe no longer goes back and forward. */
+    @SerialName("back") BACK, @SerialName("forward") FORWARD;
     companion object {
         /** [saved] in order, with any tile it doesn't name (one added since) after them. */
         fun ordered(saved: List<QuickTile>) = saved.distinct() + entries.filterNot { it in saved }
     }
+}
+
+/** Gestures › Swipe Sideways: what swiping the browsing Pill sideways does (tabs/TabSwipe.kt for Switch Tabs). */
+@Serializable enum class SwipeSideways(override val label: String) : Choice {
+    @SerialName("back") BACK_FORWARD("Back & Forward"), @SerialName("tabs") SWITCH_TABS("Switch Tabs")
 }
 
 /** A page the tab switcher opens from one of its places (see tabs/SwitcherLayout). */
@@ -183,6 +190,8 @@ data class Settings(
     val switcherUp: SwitcherPanel = SwitcherPanel.HISTORY,
     /** Tab switcher: long-pressing its Pill turns it into a search field for the open tabs. */
     val longPressTabSearch: Boolean = true,
+    /** Gestures › Swipe Sideways: back and forward, or the next or previous tab. */
+    val swipeSideways: SwipeSideways = SwipeSideways.BACK_FORWARD,
     /** Gestures › Long Press to Copy Link: holding the browsing Pill copies the page's link. */
     val longPressCopyLink: Boolean = true,
     /** Tabs › Group Tabs from Links: a tab opened from a page's link joins that page's tab group (tabs/TabGroupRules). */

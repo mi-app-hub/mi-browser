@@ -41,6 +41,9 @@ data class TabItem(
     /** Set for a window a page opened (window.open / target=_blank): the tab that opened it. Its page talks to the
      *  opener (window.opener, postMessage) and window.close() returns there. Not kept across restarts. */
     @Transient val openerId: String? = null,
+    /** A tab opened from a page's link (in the background, or in front): the tab it came from. Back on its first page
+     *  closes it and returns there (tabs/TabRules backToOpener). Not kept across restarts. */
+    @Transient val openedFromId: String? = null,
     /** The app that opened this tab with a link, and when (0: none). For a while its page may hand back to that app
      *  without a tap, as a sign-in started from an app ends by returning to it (see mayOpenAppUntapped). */
     @Transient val openedByApp: String? = null,

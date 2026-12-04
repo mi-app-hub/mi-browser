@@ -65,7 +65,7 @@ class FollowJob : JobService() {
          * memory: a new process starts with none, as no check runs in it yet.
          */
         @Volatile var progress: Progress? = null
-            private set(p) { field = p; appContext?.let { thread { FollowWidget.showProgress(it) } } } // redrawing reads files: off the main thread
+            private set(p) { field = p; appContext?.let { thread { runCatching { FollowWidget.showProgress(it) } } } } // redrawing reads files: off the main thread
         private var appContext: Context? = null
 
         /** The widget's refresh: checks everything now (as soon as there's a network, Wi-Fi Only or not, as Check All Now in the app). */

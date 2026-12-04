@@ -13,7 +13,6 @@ import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.ProfileStore
@@ -113,7 +112,8 @@ class PriceChecker(private val ctx: Context) {
         /** Wipe All Data: price checks' own browser profile goes, with its cookies and storage (no check is running: mi is about to restart). */
         fun forgetProfile() = runCatching { if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) ProfileStore.getInstance().deleteProfile(PROFILE) }
 
-        private fun userAgent(ctx: Context) = WebSettings.getDefaultUserAgent(ctx).replace("; wv", "")
+        /** Chrome's, as tabs send (web/UserAgents): shops treat an embedded WebView's as a bot more often. */
+        private fun userAgent(ctx: Context) = com.jlees.mibrowser.web.UserAgents(ctx).mobile
 
         /**
          * Loads [url] in a hidden WebView and reads it with follow-detect.js (the structured data, and [extraction]'s spot):
@@ -133,8 +133,8 @@ class PriceChecker(private val ctx: Context) {
                     javaScriptEnabled = true; domStorageEnabled = true
                     blockNetworkImage = true // the price is text: no need to fetch pictures
                     mediaPlaybackRequiresUserGesture = true
-                    userAgentString = userAgent(ctx)
                 }
+                com.jlees.mibrowser.web.UserAgents(ctx).let { ua -> ua.apply(wv.settings, desktop = false); ua.setUp(wv) }
                 // a phone-sized page, so it lays out (and lazy parts load) as it would on screen
                 val m = ctx.resources.displayMetrics
                 wv.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY))

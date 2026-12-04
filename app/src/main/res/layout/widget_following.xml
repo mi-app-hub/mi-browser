@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Following widget: a heading (opens Library › Following; its refresh button checks every price) over every followed product, scrolling (rows from
      FollowWidgetService, each a widget_following_row); with none followed (and while it loads), the empty list as the app shows it. -->
+<!-- android:tint, not app:tint: home-screen widgets (RemoteViews) can't use AppCompat's app:tint -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UseAppTint"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"

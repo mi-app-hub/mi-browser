@@ -340,11 +340,7 @@ class WebViewHost(
             safeBrowsingEnabled = true
         }
         val ws = wv.settings
-        // No "X-Requested-With: <app id>" header where WebView allows turning it off (it marks requests as coming
-        // from an embedded WebView). WebView 155 doesn't offer this, so there the header is still sent. Deprecated, but
-        // still what removes the header where it's supported: kept on purpose.
-        @Suppress("DEPRECATION")
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) WebSettingsCompat.setRequestedWithHeaderOriginAllowList(ws, emptySet())
+        userAgents.setUp(wv) // looks like Chrome: no X-Requested-With, Chrome's window.chrome
         // Passkeys / security keys (WebAuthn) through Android's Credential Manager, as a browser.
         // Incognito: signing in with a passkey works, creating one doesn't (it would be saved to the password manager
         // for good). Without document-start scripts that can't be enforced, so passkeys stay off there.

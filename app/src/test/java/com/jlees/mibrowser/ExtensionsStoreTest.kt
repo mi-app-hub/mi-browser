@@ -26,13 +26,20 @@ class ExtensionsStoreTest {
         s.reorder(listOf("a", "c", "d"), from = 2, to = 0)
         assertEquals(listOf("d", "b", "a", "c"), s.list.map { it.id })
         // quick tiles: the saved order, then any tile it doesn't name
-        assertEquals(listOf(com.jlees.mibrowser.data.QuickTile.FIND, com.jlees.mibrowser.data.QuickTile.DESKTOP, com.jlees.mibrowser.data.QuickTile.READER, com.jlees.mibrowser.data.QuickTile.ADS, com.jlees.mibrowser.data.QuickTile.GROUP, com.jlees.mibrowser.data.QuickTile.CONTAINER), // tiles added since come after the saved order
+        assertEquals(listOf(com.jlees.mibrowser.data.QuickTile.FIND, com.jlees.mibrowser.data.QuickTile.DESKTOP, com.jlees.mibrowser.data.QuickTile.READER, com.jlees.mibrowser.data.QuickTile.ADS, com.jlees.mibrowser.data.QuickTile.GROUP, com.jlees.mibrowser.data.QuickTile.CONTAINER, com.jlees.mibrowser.data.QuickTile.BACK, com.jlees.mibrowser.data.QuickTile.FORWARD), // tiles added since come after the saved order
             com.jlees.mibrowser.data.QuickTile.ordered(listOf(com.jlees.mibrowser.data.QuickTile.FIND, com.jlees.mibrowser.data.QuickTile.DESKTOP)))
     }
 
     private fun zip(files: Map<String, String>): ByteArray = ByteArrayOutputStream().also { out ->
         ZipOutputStream(out).use { z -> files.forEach { (n, t) -> z.putNextEntry(ZipEntry(n)); z.write(t.toByteArray()); z.closeEntry() } }
     }.toByteArray()
+
+    @Test fun aManifestStartingWithAByteOrderMarkStillReads() {
+        // some extensions' files start with one (written by Windows editors); JSON parsers refuse it
+        val dir = tmp.newFolder()
+        java.io.File(dir, "manifest.json").writeText("\uFEFF" + """{"name":"BOM","version":"1.0","manifest_version":2}""")
+        assertEquals("BOM", ExtensionPackage.inspect(dir, id = "bom-ext").name)
+    }
 
     @Test fun packagesUnpackAndRate() {
         val files = mapOf(

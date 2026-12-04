@@ -2,8 +2,6 @@ package com.jlees.mibrowser.web
 
 import com.jlees.mibrowser.ButtonStyle
 import android.webkit.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import com.jlees.mibrowser.AlertButton
 import com.jlees.mibrowser.BrowserViewModel
 

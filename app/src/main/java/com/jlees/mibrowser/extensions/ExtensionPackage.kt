@@ -47,7 +47,7 @@ object ExtensionPackage {
         // the default fills in what the phone's language doesn't have
         for (loc in candidates.reversed()) {
             val f = File(dir, "_locales/$loc/messages.json").takeIf { it.exists() } ?: continue
-            val o = runCatching { lenient.parseToJsonElement(f.readText().removePrefix("﻿")).jsonObject }.getOrNull() ?: continue
+            val o = runCatching { lenient.parseToJsonElement(f.readText().removePrefix("\uFEFF")).jsonObject }.getOrNull() ?: continue
             for ((k, v) in o) {
                 val entry = v as? JsonObject ?: continue
                 var msg = entry["message"].str() ?: continue
@@ -64,7 +64,7 @@ object ExtensionPackage {
 
     /** Reads an unpacked extension in [dir]: its manifest, words and rating. */
     fun inspect(dir: File, id: String? = null): ExtensionInfo {
-        val raw = lenient.parseToJsonElement(File(dir, "manifest.json").readText().removePrefix("﻿")).jsonObject
+        val raw = lenient.parseToJsonElement(File(dir, "manifest.json").readText().removePrefix("\uFEFF")).jsonObject
         val manifest = parseManifest(raw)
         val messages = messages(dir, manifest.defaultLocale)
         val (apis, flags) = scanned(dir, manifest)

@@ -104,10 +104,13 @@ class TabsStore(
 
     private fun pruneGroups() { groups = liveGroups(groups, list, closed?.first) }
 
-    /** Makes [id] the tab that shows (and the most recently used). */
-    fun select(id: String) {
+    /**
+     * Makes [id] the tab that shows, and the most recently used unless [bump] is false (a tab reached by swiping the Pill
+     * keeps its place in the switcher's order, so a run of swipes walks along it).
+     */
+    fun select(id: String, bump: Boolean = true) {
         activeId = id
-        update(id) { copy(hasLoadedOnce = true, lastUsed = System.currentTimeMillis()) }
+        update(id) { if (bump) copy(hasLoadedOnce = true, lastUsed = System.currentTimeMillis()) else copy(hasLoadedOnce = true) }
     }
 
     /** Opens [tab] in front and shows it. */

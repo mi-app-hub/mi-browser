@@ -39,7 +39,6 @@ import com.jlees.mibrowser.ui.common.*
 import kotlinx.coroutines.*
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -78,10 +77,12 @@ fun HomePage(vm: BrowserViewModel) {
     }.blockTouches { focusManager.clearFocus() }) {
         // top widgets
         Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(15.dp)) {
-            val dateText = @Composable { Txt(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date(now)), 16f, ui.cs.onSurfaceVariant, ui.semibold, Modifier.padding(vertical = 2.dp)) }
+            // the phone's language as Compose sees it, so a change shows at once
+            val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+            val dateText = @Composable { Txt(SimpleDateFormat("EEEE, MMMM d", locale).format(Date(now)), 16f, ui.cs.onSurfaceVariant, ui.semibold, Modifier.padding(vertical = 2.dp)) }
             if (s.homeClockType != HomeClock.NONE) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (s.homeDateType == HomeDate.ABOVE) dateText()
-                Txt(SimpleDateFormat(if (s.homeClockType == HomeClock.H12) "hh:mm a" else "HH:mm", Locale.getDefault()).format(Date(now)), 72f, ui.cs.onSurface, ui.bold)
+                Txt(SimpleDateFormat(if (s.homeClockType == HomeClock.H12) "hh:mm a" else "HH:mm", locale).format(Date(now)), 72f, ui.cs.onSurface, ui.bold)
                 if (s.homeDateType == HomeDate.BELOW) dateText()
             } else if (s.homeDateType != HomeDate.NONE) dateText()
 

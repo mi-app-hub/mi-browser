@@ -28,6 +28,7 @@ class AppIconTest {
         assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, state("AppIconLight"))
     }
 
+
     @Test fun theEntriesOpenTheHandOffNotMi() {
         // turning off the entry that opened mi's task would close mi: the entries open LaunchActivity, which starts mi apart
         for (entry in listOf("AppIconDark", "AppIconLight")) {

@@ -5,8 +5,6 @@ import android.content.Context
 import android.os.Bundle
 import android.print.PrintManager
 import android.webkit.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
 import android.print.PageRange

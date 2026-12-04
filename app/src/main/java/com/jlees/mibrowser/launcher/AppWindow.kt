@@ -116,7 +116,7 @@ class AppWindow : ComponentActivity() {
             textZoom = settings.textZoom
             mediaPlaybackRequiresUserGesture = settings.blockAutoplay
         }
-        UserAgents(this).apply(web.settings, settings.desktopMode)
+        UserAgents(this).run { apply(web.settings, settings.desktopMode); setUp(web) } // looks like Chrome, as tabs do
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, !settings.blockCookies && !settings.blockThirdPartyCookies)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) WebSettingsCompat.setAlgorithmicDarkeningAllowed(web.settings, settings.darkenPages)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))

@@ -26,7 +26,8 @@ class FollowWidget : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
         val pending = goAsync() // reading the saved products is file work: off the main thread, keeping the receiver alive till it's done
-        thread { try { update(ctx) } finally { pending.finish() } }
+        // a damaged file or an update too big for the widget leaves it as it was, never crashes mi in the background
+        thread { try { runCatching { update(ctx) } } finally { pending.finish() } }
     }
 
     companion object {

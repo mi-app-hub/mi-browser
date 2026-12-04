@@ -3,8 +3,6 @@ package com.jlees.mibrowser.web
 import android.annotation.SuppressLint
 import android.content.Context
 import android.webkit.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 
 /**
  * mi's WebView. Incognito: page text fields ask the keyboard app not to learn from what's typed (like Chrome's).

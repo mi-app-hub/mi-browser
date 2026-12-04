@@ -9,6 +9,9 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import com.jlees.mibrowser.incognito.closeIncognitoTabs
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,3 +67,29 @@ fun SwitcherPillButtons(onNew: () -> Unit, onMenu: () -> Unit, up: SwitcherPanel
         IconButton(onClick = onMenu, Modifier.padding(horizontal = 4.dp).size(52.dp).pressScale(pressMenu), interactionSource = pressMenu) { Sym("more_vert", 24f, ui.cs.onSurface, label = "Tab menu") }
     }
 }
+
+/**
+ * The tab switcher's "Close All", beside the tab count (#107): closing tabs belongs with the tabs. With only Close All
+ * Tabs to offer, its confirmation at once; else a choice list with Close Incognito Tabs (when any are open) and Exit and
+ * Clear (with Clear on Exit on).
+ */
+@Composable
+fun CloseAllButton(vm: BrowserViewModel, modifier: Modifier = Modifier) {
+    val ui = LocalUi.current
+    val activity = androidx.activity.compose.LocalActivity.current
+    var choosing by remember { mutableStateOf(false) }
+    val incognito = vm.tabs.list.any { it.incognito }
+    val exit = vm.settings.clearDataOnExit
+    Txt("Close All", 14f, ui.cs.primary, ui.semibold,
+        modifier.clip(CircleShape).touchable { if (incognito || exit) choosing = true else vm.clearAllTabs() }.padding(horizontal = 12.dp, vertical = 14.dp), maxLines = 1)
+    val close = { choosing = false }
+    com.jlees.mibrowser.ui.ModalFrame(choosing, close, dismissOnScrim = true) {
+        DialogCard(null, actions = { DialogAction("Cancel", onClick = close) }) {
+            DialogRow("Close All Tabs", color = ui.cs.error, mark = { Sym("delete", 20f, ui.cs.error) }) { close(); vm.clearAllTabs() }
+            if (incognito) DialogRow("Close Incognito Tabs", mark = { Sym("incognito", 20f, ui.cs.onSurfaceVariant) }) { close(); vm.closeIncognitoTabs() }
+            // with Clear on Exit on: close mi now (Android rarely closes apps itself), clearing what was chosen
+            if (exit) DialogRow("Exit and Clear", color = ui.cs.error, mark = { Sym("power_settings_new", 20f, ui.cs.error) }) { close(); activity?.finishAndRemoveTask() }
+        }
+    }
+}
+

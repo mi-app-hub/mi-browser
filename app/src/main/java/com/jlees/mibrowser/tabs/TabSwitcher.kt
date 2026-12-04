@@ -144,7 +144,7 @@ fun TabSwitcher(
     // App-switcher order: least recently used on the left, the current tab on the right. Fixed when the switcher
     // opens (so cards don't jump while it closes); tabs added meanwhile (new, undo) are placed by recency.
     val order = remember {
-        vm.tabs.list.withIndex().sortedWith(compareBy({ it.value.lastUsed }, { -it.index })).map { it.value.id }
+        switcherOrder(vm.tabs.list).map { it.id }
     }
     // only the profile you're in (containers/: the one the current tab belongs to), unless profiles are turned off
     val profile = vm.tabs.current?.container
@@ -265,8 +265,12 @@ fun TabSwitcher(
                 else -> "${shown.size} of ${tabs.size} tabs"
             }
             // the tab count, after the profile you're in (profiles on): tap it to see every profile and switch
-            if (profilesOn) com.jlees.mibrowser.containers.CurrentProfile(vm, count, Modifier.align(Alignment.CenterHorizontally))
-            else Txt(count, 14f, ui.cs.onSurfaceVariant, ui.semibold, Modifier.align(Alignment.CenterHorizontally))
+            // and, at its end, Close All (#107)
+            Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                if (profilesOn) com.jlees.mibrowser.containers.CurrentProfile(vm, count, Modifier.align(Alignment.Center))
+                else Txt(count, 14f, ui.cs.onSurfaceVariant, ui.semibold, Modifier.align(Alignment.Center))
+                CloseAllButton(vm, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
+            }
             if (groups.isNotEmpty()) GroupChips(groups, tabs, groupFilter, centered) { groupFilter = it }
             val favorites = vm.homeFavorites() // drawn on blank tabs' cards, as on their page
             if (query.isNotBlank() && shown.isEmpty()) NoTabsFound(query, Modifier.fillMaxWidth().weight(1f))

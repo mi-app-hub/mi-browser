@@ -108,12 +108,14 @@ class DefaultBrowser(val isDefault: Boolean, val request: () -> Unit)
 @Composable
 fun rememberDefaultBrowser(): DefaultBrowser {
     val ctx = LocalContext.current
-    val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ctx.getSystemService(android.app.role.RoleManager::class.java) else null
-    fun roleHeld() = roleManager?.isRoleHeld(android.app.role.RoleManager.ROLE_BROWSER) == true
+    // the browser role is Android 10+; before it, Android's default apps screen
+    val q = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+    val roleManager = if (q) ctx.getSystemService(android.app.role.RoleManager::class.java) else null
+    fun roleHeld() = q && roleManager?.isRoleHeld(android.app.role.RoleManager.ROLE_BROWSER) == true
     var isDefault by remember { mutableStateOf(roleHeld()) }
     val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { isDefault = roleHeld() }
     return DefaultBrowser(isDefault) {
-        if (roleManager != null && roleManager.isRoleAvailable(android.app.role.RoleManager.ROLE_BROWSER))
+        if (q && roleManager != null && roleManager.isRoleAvailable(android.app.role.RoleManager.ROLE_BROWSER))
             roleLauncher.launch(roleManager.createRequestRoleIntent(android.app.role.RoleManager.ROLE_BROWSER))
         else runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
     }

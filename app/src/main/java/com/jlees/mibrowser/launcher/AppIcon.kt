@@ -42,8 +42,11 @@ private fun entryOf(ctx: Context, style: AppIconStyle) = ComponentName(ctx.packa
 /**
  * Turns on [style]'s launcher entry and off the other's (nothing, if they already are). The new one goes on first, so
  * mi always has an icon. Android drops the long-press shortcuts with the entry they were under: they're published again.
+ * False when Android refused (some phones' skins restrict it): the icon stays as it was, and mi carries on.
+ * (Android Studio runs mi through the shared run configuration .run/mi. Browser.run.xml, which opens MainActivity: its
+ * default, the manifest's first home-screen entry, fails with "AppIconDark does not exist" while Light is picked.)
  */
-fun applyAppIcon(ctx: Context, style: AppIconStyle) {
+fun applyAppIcon(ctx: Context, style: AppIconStyle): Boolean = runCatching {
     val pm = ctx.packageManager
     var changed = false
     AppIconStyle.entries.sortedBy { it != style }.forEach { s ->
@@ -56,7 +59,7 @@ fun applyAppIcon(ctx: Context, style: AppIconStyle) {
         }
     }
     if (changed) LauncherShortcuts.publish(ctx)
-}
+}.isSuccess
 
 /**
  * [style]'s icon: its background colour resource (the adaptive icon's own, values.xml) and its foreground drawable (the

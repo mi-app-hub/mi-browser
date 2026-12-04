@@ -3,6 +3,7 @@
 // and writes the pieces it sends into Downloads (or the chosen folder). Used by the browser window and app windows.
 package com.jlees.mibrowser.downloads
 
+import com.jlees.mibrowser.logic.safely
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -39,7 +40,7 @@ class BlobDownloads(
     /** Lets [wv]'s pages hand files over ([script]: blob-download.js). Needs WebView's message and start-script features. */
     fun attach(wv: WebView, script: String) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
-        WebViewCompat.addWebMessageListener(wv, "miBlob", setOf("*")) { _, message, _, _, _ -> message.data?.let { data -> io.execute { handle(data) } } }
+        WebViewCompat.addWebMessageListener(wv, "miBlob", setOf("*")) { _, message, _, _, _ -> message.data?.let { data -> io.safely { handle(data) } } }
         WebViewCompat.addDocumentStartJavaScript(wv, script, setOf("*"))
     }
 
@@ -72,8 +73,8 @@ class BlobDownloads(
             }
             "end" -> {
                 val f = incoming.remove(token) ?: return
-                runCatching { f.out.close() }
-                showDownloadFile(ctx, f.item)
+                // the file told to Android (Downloads, media) last: if that fails (the file or folder gone), it failed
+                runCatching { f.out.close(); showDownloadFile(ctx, f.item) }.onFailure { main.post { onFailed(f.item.fileName) }; return }
                 val done = f.item.copy(state = DownloadState.DONE, done = f.item.total.coerceAtLeast(0))
                 main.post { onSaved(done) }
             }

@@ -259,10 +259,11 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
         find.refresh()
     }
 
-    fun setActiveTab(id: String) {
+    /** [bump]: false for a tab reached by swiping the Pill, which keeps its place in the switcher's order. */
+    fun setActiveTab(id: String, bump: Boolean = true) {
         if (id == tabs.activeId) return
         captureOutgoing()
-        tabs.select(id)
+        tabs.select(id, bump)
         onTabShown()
     }
 
@@ -273,7 +274,7 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
     fun addNewTab(url: String? = null, incognito: Boolean = false, from: String? = null,
                   profile: String? = com.jlees.mibrowser.containers.inheritedContainer(from?.let { tabs[it] } ?: tabs.current, settings.containers, settings.profilesEnabled)) {
         captureOutgoing()
-        val tab = newTab(url).copy(profile = if (incognito) newIncognitoProfile() else null, container = profile)
+        val tab = newTab(url).copy(profile = if (incognito) newIncognitoProfile() else null, container = profile, openedFromId = from)
         tabs.open(tab)
         from?.let { groupLinkTab(it, tab.id) }
         onTabShown()
@@ -330,6 +331,7 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
             lastUsed = (current?.lastUsed ?: System.currentTimeMillis()) - 1,
             profile = if (current?.incognito == true) newIncognitoProfile() else null, // links from incognito stay incognito
             container = com.jlees.mibrowser.containers.inheritedContainer(current, settings.containers, settings.profilesEnabled), // in the profile you're in
+            openedFromId = current?.id, // Back on its first page returns there
         )
         tabs.openInBackground(tab)
         current?.let { groupLinkTab(it.id, tab.id) }
@@ -421,7 +423,7 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
         if (url != null && (url.startsWith("intent://") || url.startsWith("android-app://") || url == "about:blank")) return
         val t = tabs.list.firstOrNull { it.id == id } ?: return
         if (t.url == url && t.title == tabTitle(title, url) && t.canGoBack == canGoBack && t.canGoForward == canGoForward && t.loading == loading) return
-        val (stack, idx) = applyNavUpdate(t, url, canGoForward)
+        val (stack, idx) = applyNavUpdate(t, url, canGoForward, canGoBack)
         tabs.update(id) {
             copy(url = url ?: this.url, canGoBack = canGoBack, canGoForward = canGoForward, loading = loading,
                 title = if (isCustomTitle) this.title else tabTitle(title, url), historyStack = stack, currentIndex = idx)

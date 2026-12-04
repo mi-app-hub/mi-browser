@@ -1,6 +1,7 @@
 // The Pill's animated state (shown/hidden, loading progress) and its drag gesture.
 package com.jlees.mibrowser.ui
 
+import com.jlees.mibrowser.tabs.swipeSwitchesTabs
 import com.jlees.mibrowser.Sheet
 import kotlinx.coroutines.CoroutineStart
 import androidx.compose.animation.core.Animatable
@@ -39,6 +40,8 @@ fun interp(v: Float, input: List<Float>, output: List<Float>): Float {
 class PillState(private val scope: CoroutineScope, private val vm: BrowserViewModel, private val haptics: Haptics?) {
     val scrollY = Animatable(0f)          // 0..110 hide offset
     val horizontalDrag = Animatable(0f)
+    /** Swipe Sideways on Switch Tabs: the page slides and the next tab comes in (tabs/TabSwipe.kt). */
+    val tabSwipe = com.jlees.mibrowser.tabs.TabSwipe(scope, vm, haptics)
     /** Where the recall button is (window px), published by it: hiding morphs the Pill into it. */
     var recallBounds: androidx.compose.ui.geometry.Rect? = null
     val focusAnim = Animatable(0f)        // isPillFocusedAnim
@@ -124,7 +127,8 @@ class PillState(private val scope: CoroutineScope, private val vm: BrowserViewMo
     private var navArmed = false
 
     fun onPanMove(dx: Float, dy: Float) = now {
-        if (!toSwitcher && abs(dx) > abs(dy)) {
+        if (!toSwitcher && abs(dx) > abs(dy) && vm.swipeSwitchesTabs) tabSwipe.move(dx)
+        else if (!toSwitcher && abs(dx) > abs(dy)) {
             horizontalDrag.snapTo(dx)
             val canGo = if (dx > 0) vm.canGoBackUi else vm.canGoForwardUi
             val armed = canGo && abs(dx) > 28
@@ -156,7 +160,13 @@ class PillState(private val scope: CoroutineScope, private val vm: BrowserViewMo
             }
             return
         }
-        if (abs(dx) > abs(dy) && (abs(dx) > 28 || (abs(dx) > 8 && abs(vx) > 0.25f))) {
+        // switching tabs: it finishes or springs back (also when the drag turned vertical with the page slid)
+        if (vm.swipeSwitchesTabs && (abs(dx) > abs(dy) || tabSwipe.offset.value != 0f)) {
+            tabSwipe.release(dx, vx)
+            showBar(springy = true)
+            return
+        }
+        if (abs(dx) > abs(dy) && (abs(dx) > 28 || (abs(dx) > 8 && abs(vx) > com.jlees.mibrowser.tabs.FLICK_DP_PER_MS))) {
             if (dx > 0) vm.goBack() else vm.goForward()
             showBar(springy = true)
         } else if (vy > 0.2f || scrollY.value > HIDDEN_TRANSLATE_Y * 0.3f) hideBar() else showBar(springy = true)

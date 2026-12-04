@@ -33,6 +33,8 @@ internal fun authView(context: Context, flow: AuthFlow, onPage: (String) -> Unit
     return WebView(context).apply {
         settings.javaScriptEnabled = true; settings.domStorageEnabled = true
         settings.allowFileAccess = false; settings.allowContentAccess = false
+        // looks like Chrome (sign-in pages, Google's among them, refuse embedded WebViews)
+        com.jlees.mibrowser.web.UserAgents(context).let { ua -> ua.apply(settings, desktop = false); ua.setUp(this) }
         // as a tab: Chrome's identity (Google and others refuse to sign in inside embedded WebViews) and the
         // third-party cookies sign-in services use
         ExtensionFlow.engine?.userAgents?.apply(settings, desktop = false)

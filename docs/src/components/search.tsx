@@ -61,6 +61,7 @@ const MOCK_DATA: SearchResult[] = [
   { title: "Tab Groups", type: "User Guide", href: "/user#tab-groups", excerpt: "Group tabs opened from a link, or make your own groups, shown as chips in the switcher." },
   { title: "Profiles", type: "User Guide", href: "/user#profiles", excerpt: "Separate tabs, groups and history (and, if you like, sign-ins), switched from the Tab Switcher's tab count." },
   { title: "Group Tabs from Links", type: "Settings", href: "/user#setting-group-tabs-from-links", excerpt: "Tabs opened from a page's link join its group." },
+  { title: "Swipe Sideways", type: "Settings", href: "/user#setting-swipe-sideways", excerpt: "Swipe the Pill to go back and forward, or to switch tabs." },
   { title: "Long Press to Copy Link", type: "Settings", href: "/user#setting-long-press-to-copy-link", excerpt: "Hold the Pill to copy the page's link." },
   { title: "Long Press to Search", type: "Settings", href: "/user#setting-long-press-to-search", excerpt: "Hold the switcher's Pill to search your tabs." },
   { title: "Clear Recently Closed Tabs", type: "Settings", href: "/user#setting-clear-recently-closed-tabs", excerpt: "Forget the tabs you've closed." },

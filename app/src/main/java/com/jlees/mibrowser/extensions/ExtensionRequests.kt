@@ -10,6 +10,7 @@
 //   (Set-Cookie included) applies as the extension asked. Everything else stays on WebView's own path.
 package com.jlees.mibrowser.extensions
 
+import com.jlees.mibrowser.logic.safely
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -98,13 +99,13 @@ class ExtensionRequests internal constructor(private val e: ExtensionEngine) {
                 done(true, null, null)
             }
             "webRequest.removeListener" -> { listeners.removeAll { it.ctx.ext == c.ext && it.id == a.getOrNull(0).str() }; done(true, null, null) }
-            "dnr.updateDynamicRules", "dnr.updateSessionRules" -> indexer.execute {
+            "dnr.updateDynamicRules", "dnr.updateSessionRules" -> indexer.safely({ err -> e.main.post { done(false, null, "Couldn't save the rules: ${err.message}") } }) {
                 // off the main thread, in order: an extension's rules can be thousands, and the index is rebuilt over every
                 // extension's (uBlock Origin Lite changes several sets each time a site's filtering mode changes)
                 val o = a.getOrNull(0).obj()
                 val remove = (o["removeRuleIds"] as? JsonArray)?.mapNotNull { it.int() }?.toSet().orEmpty()
                 val add = runCatching { (o["addRules"] as? JsonArray)?.let { json.decodeFromJsonElement(rulesSer, it) }.orEmpty() }
-                    .getOrElse { err -> e.main.post { done(false, null, "Invalid rule: ${err.message}") }; return@execute }
+                    .getOrElse { err -> e.main.post { done(false, null, "Invalid rule: ${err.message}") }; return@safely }
                 val session = name == "dnr.updateSessionRules"
                 val current = if (session) sessionRules[c.ext].orEmpty() else dynamicRules(c.ext)
                 val next = current.filterNot { it.id in remove || add.any { r -> r.id == it.id } } + add
@@ -118,7 +119,7 @@ class ExtensionRequests internal constructor(private val e: ExtensionEngine) {
                 val on = o["enableRulesetIds"].strings()
                 val off = o["disableRulesetIds"].strings().toSet()
                 e.store.update(c.ext) { copy(dnrRulesets = ((dnrRulesets ?: defaultRulesets(c.ext)) - off + on).distinct()) }
-                indexer.execute { reindex(); e.main.post { done(true, null, null) } }
+                indexer.safely({ err -> e.main.post { done(false, null, "Couldn't apply the rules: ${err.message}") } }) { reindex(); e.main.post { done(true, null, null) } }
             }
             "dnr.getEnabledRulesets" -> done(true, JsonArray((e.store[c.ext]?.dnrRulesets ?: defaultRulesets(c.ext)).map(::JsonPrimitive)), null)
             else -> done(false, null, "$name is not supported in mi.")

@@ -148,7 +148,7 @@ export default function UserDocs() {
                     <GuideItem icon={<Settings2 size={18} />} title="Settings" desc="The right button (or swiping the Pill left) opens Settings on top of the switcher. Search from the Pill at the bottom; swipe it right to go back up a level, and from the top level back to the switcher." />
                   </div>
                   <div className="p-4 rounded-xl border border-outline-variant bg-surface-container-high text-[10px] sm:text-xs text-on-surface-variant">
-                    <p><strong>Tab Menu:</strong> Tap ⋮ for the centered tab: Favorite, Bookmark, Pin and Share along the top, then three pages, switched like the Library's: Tab (Desktop site, Reader mode, Find in page, Block ads here, Group and Profile tiles), Extensions (each extension's button, and Add Extension) and Tools (Scan QR, QR code, Print, Follow price, Add shortcut, Home screen, Immersive). It opens on the page you used last. Copy link is beside the tab's name. &quot;Close all tabs&quot; keeps pinned tabs.</p>
+                    <p><strong>Tab Menu:</strong> Tap ⋮ for the centered tab: Favorite, Bookmark, Pin, Share and Copy link as small round buttons along the top; then two pages, switched like the Library's: Tab (Desktop site, Reader mode, Find in page, Block ads here, Group and Profile tiles, plus Back and Forward when the Pill's swipe switches tabs) and Extensions (each extension's button, and Add Extension); then the Tools, always shown at the bottom (Scan QR, QR code, Print, Follow price, Add shortcut, Home screen, Immersive: up to two rows of four, swiped sideways when there are more). Hold and drag any of them to rearrange. Closing tabs is in the tab switcher, beside the tab count.</p>
                   </div>
                 </div>
               </div>
@@ -201,7 +201,7 @@ export default function UserDocs() {
                     Moving between tabs feels like switching apps: the live page zooms out into its card under your finger, and zooms back in when you pick a tab.
                   </p>
                   <div className="space-y-4 inline-block text-left">
-                    <GuideItem icon={<Trash2 size={18} />} title="Closing Tabs" desc="Swipe a card up. It resists until you pass the threshold (you'll feel a tick), then follows your finger; let go to close. Tap Undo if you didn't mean to. 'Close all tabs' is in the ⋮ menu." />
+                    <GuideItem icon={<Trash2 size={18} />} title="Closing Tabs" desc="Swipe a card up. It resists until you pass the threshold (you'll feel a tick), then follows your finger; let go to close. Tap Undo if you didn't mean to. Close All, beside the tab count, closes every tab (pinned tabs stay), and also offers Close Incognito Tabs and Exit and Clear when they apply. A tab you opened from a link closes when you press Back on its first page, and the tab it came from shows again (with Undo)." />
                     <div id="tab-editing">
                       <GuideItem icon={<Pencil size={18} />} title="Tab Editing" desc="Long-press a card to rename the tab." />
                     </div>
@@ -326,7 +326,7 @@ export default function UserDocs() {
                   <SettingItem title="Theme" desc="Choose Light, Dark, or System (follows your device's dark mode)." />
                   <SettingItem title="Pure Black" desc="In dark mode, use true black backgrounds. Saves battery on OLED screens; the tab switcher is black too, while cards and the Pill stay a shade lighter." />
                   <SettingItem title="Accent Color" desc="Adaptive (your wallpaper colors, Android 12+), Gray, Blue (the default), Green, Red, Orange, Yellow, or Purple. The full Material 3 color scheme is generated from your choice." />
-                  <SettingItem title="App Icon" desc="How mi looks on your home screen: the globe on a dark or a light background, each shown as a preview. Your launcher may take a moment to show the change." />
+                  <SettingItem title="App Icon" desc="How mi looks on your home screen: the globe on a dark or a light background, each shown as a preview. Your launcher may take a moment to show the change, and some phones&apos; launchers only show it after a restart. If mi&apos;s icon is missing, open mi from Settings › Apps and switch back." />
                   <SettingItem title="Font Size" desc="Adjust the global font scale from 80% to 120% to suit your readability needs." />
                   <SettingItem title="Font" desc="Standard (Google Sans Flex), Rounded (its rounded stroke ends) or System (your phone's own font)." />
                   <SettingItem title="Corners" desc="Choose Square (0dp), Soft (12dp), or Round (28dp) for sheets, cards, and the Pill." />
@@ -367,7 +367,7 @@ export default function UserDocs() {
 
                 <SettingsSection title="Privacy & Security" icon={<Lock size={20} />}>
                   <SettingItem title="Clear Browsing Data" desc="Deletes cookies, site storage, cached files, saved site icons and tab snapshots, plus this session's sign-ins, permissions and certificate exceptions. You will be signed out of websites." />
-                  <SettingItem title="Clear on Exit" desc="Clears all browsing data when you leave mi: history and recent searches, open and recently closed tabs (pinned tabs stay), and cookies, site data and cache. Android rarely closes apps itself, so mi also clears at its next start if it was swiped away, and Exit and Clear in the tab menu closes it on demand." />
+                  <SettingItem title="Clear on Exit" desc="Clears all browsing data when you leave mi: history and recent searches, open and recently closed tabs (pinned tabs stay), and cookies, site data and cache. Android rarely closes apps itself, so mi also clears at its next start if it was swiped away, and Exit and Clear (Close All, beside the tab switcher's tab count) closes it on demand." />
                   <SettingItem title="HTTPS Only" desc="On by default. Always use secure connections, local addresses included. If a site can't connect securely, mi warns you every time you go to it, with a way to continue over http for that visit (its links stay on http while you stay on the site in that tab)." />
                   <SettingItem title="Warn Every Time" desc="With HTTPS Only on: ask before every visit to an insecure site (on by default). Turn it off and continuing to a site lets it use http for the rest of the session." />
                   <SettingItem title="Allow Cookies" desc="Allow websites to store cookies on your device. Disabling this may break login functionality on many sites." />
@@ -386,6 +386,7 @@ export default function UserDocs() {
                 </SettingsSection>
 
                 <SettingsSection title="Gestures" icon={<Hand size={20} />}>
+                  <SettingItem title="Swipe Sideways" desc="What swiping the Pill sideways does: Back &amp; Forward (the default), or Switch Tabs, where the page slides with your finger and the tab beside it in the tab switcher comes in. Let go past a fifth of the way, or flick, to switch. Tabs you reach this way keep their place in the switcher, so swiping back returns the way you came. With Switch Tabs, Back and Forward are in the tab menu." />
                   <SettingItem title="Long Press to Copy Link" desc="Hold the Pill to copy the page's link, without tracking. On by default." />
                   <SettingItem title="Swipe Left, Swipe Right, Swipe Up" desc="Which page each swipe on the tab switcher's Pill opens: Library, Settings or History. The buttons and the side each page slides in from follow your choice." />
                   <SettingItem title="Long Press to Search" desc="Hold the tab switcher's Pill to search your open tabs. On by default." />

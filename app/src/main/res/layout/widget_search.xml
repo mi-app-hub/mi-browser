@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Search widget: tapping the bar opens a new tab ready to type; the icons open an incognito tab or the QR scanner. -->
 <!-- The cell can be taller than the bar: the pill keeps its own height, centred in it. -->
+<!-- android:tint, not app:tint: home-screen widgets (RemoteViews) can't use AppCompat's app:tint -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UseAppTint"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

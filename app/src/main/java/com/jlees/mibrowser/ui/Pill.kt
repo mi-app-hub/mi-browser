@@ -2,6 +2,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package com.jlees.mibrowser.ui
 
+import com.jlees.mibrowser.tabs.swipeSwitchesTabs
+import com.jlees.mibrowser.tabs.swipeNeighbour
 import com.jlees.mibrowser.data.pans
 import com.jlees.mibrowser.ui.common.LocalPan
 import com.jlees.mibrowser.tabs.switcherLayout
@@ -126,6 +128,9 @@ fun BottomArea(vm: BrowserViewModel, pill: PillState, imeDp: () -> Float, navIns
                         customActions = listOfNotNull(
                             CustomAccessibilityAction("Show tabs") { pill.openSwitcher(); true },
                             if (vm.canGoBackUi) CustomAccessibilityAction("Back") { vm.goBack() } else null,
+                            // Swipe Sideways on Switch Tabs: the neighbouring tabs (keeping their place in the switcher's order)
+                            vm.swipeNeighbour(toNext = false)?.takeIf { vm.swipeSwitchesTabs }?.let { t -> CustomAccessibilityAction("Previous tab") { vm.setActiveTab(t.id, bump = false); true } },
+                            vm.swipeNeighbour(toNext = true)?.takeIf { vm.swipeSwitchesTabs }?.let { t -> CustomAccessibilityAction("Next tab") { vm.setActiveTab(t.id, bump = false); true } },
                             if (vm.canGoForwardUi) CustomAccessibilityAction("Forward") { vm.goForward() } else null,
                             CustomAccessibilityAction("Hide toolbar") { pill.hideBar(); true },
                             vm.activeUrl?.takeIf { s.longPressCopyLink }?.let { url -> CustomAccessibilityAction("Copy link") { vm.copyLink(ctx, url); true } },

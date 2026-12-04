@@ -11,6 +11,9 @@ import com.jlees.mibrowser.tabs.withSwitcherLayout
 
 fun gesturesSection(vm: BrowserViewModel) = SettingsSection("gestures", "Gestures", "vibration", "How gestures work throughout mi", listOf(
     SettingsHeading("Browsing Pill"),
+    SettingsRow("Swipe Sideways", "swipe pill sideways left right back forward switch tabs next previous tab gesture") {
+        ChoiceItem("arrow_forward", "Swipe Sideways", null, vm.settings.swipeSideways) { vm.updateSettings { copy(swipeSideways = it) } }
+    },
     SettingsRow("Long Press to Copy Link", "long press hold pill copy link address url clipboard share") {
         SwitchItem("content_copy", "Long Press to Copy Link", "Hold the Pill to copy the page's link", vm.settings.longPressCopyLink) { vm.updateSettings { copy(longPressCopyLink = it) } }
     },

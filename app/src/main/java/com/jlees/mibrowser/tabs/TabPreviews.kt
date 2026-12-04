@@ -1,5 +1,6 @@
 package com.jlees.mibrowser.tabs
 
+import com.jlees.mibrowser.logic.safely
 import com.jlees.mibrowser.ui.common.cacheImage
 
 import android.app.Activity
@@ -42,8 +43,8 @@ class TabPreviews(private val activity: Activity, private val vm: BrowserViewMod
                 val old = tab.previewImage
                 vm.tabs.update(id) { copy(previewImage = file.path) }
                 if (shot != null) lastShot[id] = shot
-                saver.execute {
-                    runCatching { file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 80, it) } }
+                saver.safely {
+                    file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 80, it) }
                     old?.let { File(it).delete() }
                 }
             } catch (_: Exception) {}

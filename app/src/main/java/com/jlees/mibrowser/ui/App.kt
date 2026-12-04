@@ -1,6 +1,7 @@
 // The one screen: the page, the Pill, the tab switcher, and the sheets and dialogs over them.
 package com.jlees.mibrowser.ui
 
+import com.jlees.mibrowser.tabs.backToOpener
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.luminance
 import com.jlees.mibrowser.launcher.exitAppMode
@@ -105,7 +106,8 @@ fun App(vm: BrowserViewModel, host: WebViewHost, activity: Activity) {
     // the home-screen icon follows Look & Feel › App Icon, once the settings have loaded (before, every pick looks like
     // the default); off the main thread, as it asks the package manager
     LaunchedEffect(vm.ready, s.appIcon) {
-        if (vm.ready) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.jlees.mibrowser.launcher.applyAppIcon(ctx.applicationContext, s.appIcon) }
+        if (vm.ready && !kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.jlees.mibrowser.launcher.applyAppIcon(ctx.applicationContext, s.appIcon) })
+            com.jlees.mibrowser.ui.common.Notices.show("Couldn't change the app icon")
     }
     val baseScheme = if (s.accentColor == DYNAMIC_ACCENT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
@@ -246,13 +248,18 @@ fun App(vm: BrowserViewModel, host: WebViewHost, activity: Activity) {
 
             val popup = vm.tabs.current?.openerId != null
             val immersive = vm.tabs.current?.appStart != null
-            BackHandler(enabled = fullscreen || vm.activeView != Sheet.NONE || vm.isInputFocused || (vm.tabs.current?.currentIndex ?: 0) > 0 || popup || immersive) {
+            // a tab a link opened: Back from its first page returns to the tab it came from (#106)
+            val fromLink = vm.tabs.current?.let { com.jlees.mibrowser.tabs.backToOpener(it, vm.tabs.list) } != null
+            BackHandler(enabled = fullscreen || vm.activeView != Sheet.NONE || vm.isInputFocused || (vm.tabs.current?.currentIndex ?: 0) > 0 || popup || immersive || fromLink) {
                 when {
                     fullscreen -> host.exitFullscreen()
                     vm.activeView != Sheet.NONE -> closeOverlay()
                     vm.isInputFocused -> focusManager.clearFocus()
+                    vm.goBack() -> {}
                     // a popup window with nothing to go back to closes and returns to the page that opened it
-                    !vm.goBack() && popup -> vm.closeWindow(vm.tabs.activeId)
+                    popup -> vm.closeWindow(vm.tabs.activeId)
+                    // a tab a link opened, on its first page: it closes (with Undo) and the tab it came from shows (#106)
+                    fromLink -> vm.backToOpener()
                     // immersive, on its first page: mi goes to the background as usual; but with notifications off for mi
                     // (no notification to exit by), Back is the way out of immersive (asked here: it's a system call)
                     immersive && (vm.tabs.current?.currentIndex ?: 0) <= 0 ->
@@ -279,6 +286,8 @@ fun App(vm: BrowserViewModel, host: WebViewHost, activity: Activity) {
                 // with the status bar hidden, pages run behind the camera cutout and leave the space themselves (TopInset); with it
                 // shown they start below it
                 Modifier.fillMaxSize().padding(top = if (!fullscreen && s.showStatusBar) statusDp.dp else 0.dp).paddingDp(bottom = { if (fullscreen) 0f else imeDp() })
+                    // Swipe Sideways on Switch Tabs: the page slides with the finger (read in layout: no recomposition)
+                    .offset { androidx.compose.ui.unit.IntOffset(pill.tabSwipe.offset.value.dp.roundToPx(), 0) }
                     .onGloballyPositioned { vm.switcher.pageBounds = it.boundsInWindow() }
                     .graphicsLayer { switcherZoom(vm, this) }
                     .drawWithContent { switcherOverlay(vm, this, ui.cs.primary) { host.errors[it] != null } }
@@ -312,6 +321,11 @@ fun App(vm: BrowserViewModel, host: WebViewHost, activity: Activity) {
                     if (vm.isInputFocused) Box(Modifier.fillMaxSize().zIndex(99f).blockTouches { focusManager.clearFocus() })
                 }
             }
+            // Swipe Sideways on Switch Tabs: the tab coming in beside the sliding page, in the same place as the page
+            val swipeWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat()
+            SideEffect { pill.tabSwipe.widthDp = swipeWidth }
+            com.jlees.mibrowser.tabs.TabSwipePeek(pill.tabSwipe,
+                Modifier.padding(top = if (!fullscreen && s.showStatusBar) statusDp.dp else 0.dp).paddingDp(bottom = { if (fullscreen) 0f else imeDp() }))
 
             // status bar backdrop: keeps page content from showing behind the (transparent) status bar
             // fade the browser chrome out as the page zooms into the switcher

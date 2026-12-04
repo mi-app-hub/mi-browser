@@ -3,6 +3,7 @@
 // call ends in done(ok, value, error), possibly later (a message answered, a request finished).
 package com.jlees.mibrowser.extensions
 
+import com.jlees.mibrowser.logic.safely
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
@@ -79,13 +80,13 @@ internal class ExtensionApi(private val e: ExtensionEngine) {
                 // (off the main thread, in order: values can be megabytes; they go to the page as the JSON text they're kept as)
                 "storage.get" -> {
                     val keys = (a.getOrNull(1) as? JsonArray)?.mapNotNull { it.str() }
-                    storageIo.execute { val got = e.store.get(ext, areaOf(a.getOrNull(0).str()), c.scope, keys); e.main.post { done(true, rawObject(got), null) } }
+                    storageIo.safely({ err -> e.main.post { done(false, null, "Couldn't read storage: ${err.message}") } }) { val got = e.store.get(ext, areaOf(a.getOrNull(0).str()), c.scope, keys); e.main.post { done(true, rawObject(got), null) } }
                 }
-                "storage.keys" -> storageIo.execute { val k = e.store.keys(ext, areaOf(a.getOrNull(0).str()), c.scope); e.main.post { done(true, JsonArray(k.map { JsonPrimitive(it) }), null) } }
+                "storage.keys" -> storageIo.safely({ err -> e.main.post { done(false, null, "Couldn't read storage: ${err.message}") } }) { val k = e.store.keys(ext, areaOf(a.getOrNull(0).str()), c.scope); e.main.post { done(true, JsonArray(k.map { JsonPrimitive(it) }), null) } }
                 "storage.set" -> storageWrite(c, a.getOrNull(0).str(), a.getOrNull(1).obj(), emptyList(), false, done)
                 "storage.remove" -> storageWrite(c, a.getOrNull(0).str(), emptyMap(), a.getOrNull(1).strings(), false, done)
                 "storage.clear" -> storageWrite(c, a.getOrNull(0).str(), emptyMap(), emptyList(), true, done)
-                "storage.bytes" -> storageIo.execute { val n = e.store.bytesInUse(ext, areaOf(a.getOrNull(0).str()), c.scope); e.main.post { done(true, JsonPrimitive(n), null) } }
+                "storage.bytes" -> storageIo.safely({ err -> e.main.post { done(false, null, "Couldn't read storage: ${err.message}") } }) { val n = e.store.bytesInUse(ext, areaOf(a.getOrNull(0).str()), c.scope); e.main.post { done(true, JsonPrimitive(n), null) } }
 
                 // ---- messaging
                 "runtime.sendMessage" -> {
@@ -267,7 +268,7 @@ internal class ExtensionApi(private val e: ExtensionEngine) {
     private fun storageWrite(c: ExtensionEngine.Ctx, areaName: String?, values: Map<String, JsonElement>, removed: List<String>, clear: Boolean, done: Done) {
         val area = areaOf(areaName)
         val text = values.mapValues { it.value.toString() }
-        storageIo.execute {
+        storageIo.safely({ err -> e.main.post { done(false, null, "Couldn't save storage: ${err.message}") } }) {
             val changes = e.store.set(c.ext, area, c.scope, text, removed, clear)
             e.main.post {
                 done(true, null, null)

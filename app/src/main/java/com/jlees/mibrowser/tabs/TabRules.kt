@@ -10,11 +10,35 @@ data class TabsState(val tabs: List<TabItem>, val activeId: String)
 
 /**
  * The tab to show after [closed] is gone from [remaining] (not empty): its opener for a pop-up (window.close, Back out
- * of a pop-up), otherwise the most recently used, like an app switcher.
+ * of a pop-up), or the tab whose link opened it (Back from its first page, #106), otherwise the most recently used,
+ * like an app switcher.
  */
 fun nextTabAfterClosing(closed: TabItem, remaining: List<TabItem>): String? =
-    closed.openerId?.takeIf { o -> remaining.any { it.id == o && it.container == closed.container } }
+    (closed.openerId ?: closed.openedFromId)?.takeIf { o -> remaining.any { it.id == o && it.container == closed.container } }
         ?: remaining.filter { it.container == closed.container }.maxByOrNull { it.lastUsed }?.id // staying in its profile
+
+/** The tab switcher's order: least recently used first (on the left), the most recent last; ties by list order. */
+fun switcherOrder(tabs: List<TabItem>): List<TabItem> =
+    tabs.withIndex().sortedWith(compareBy({ it.value.lastUsed }, { -it.index })).map { it.value }
+
+/**
+ * Swipe Sideways on Switch Tabs: the tab beside [activeId] among [tabs] (the profile's, containers/) in the switcher's
+ * order: the next one to the right ([toNext]) or the previous one to the left. None past either end.
+ */
+fun swipeNeighbour(tabs: List<TabItem>, activeId: String, toNext: Boolean): TabItem? {
+    val order = switcherOrder(tabs)
+    val i = order.indexOfFirst { it.id == activeId }.takeIf { it >= 0 } ?: return null
+    return order.getOrNull(if (toNext) i + 1 else i - 1)
+}
+
+/**
+ * Back with nowhere left to go in [tab] (its first page): the tab it was opened from by a link, to close [tab] and
+ * return to (#106), while that tab is still open in the same profile; none for a pop-up window (it has its own way
+ * back) or a tab not opened from one, so Back leaves mi as usual.
+ */
+fun backToOpener(tab: TabItem, tabs: List<TabItem>): String? =
+    tab.openedFromId?.takeIf { tab.openerId == null && tab.currentIndex <= 0 }
+        ?.takeIf { id -> tabs.any { it.id == id && it.container == tab.container } }
 
 /** A number of tabs in words: "1 tab", "3 tabs". */
 fun tabCount(n: Int) = if (n == 1) "1 tab" else "$n tabs"

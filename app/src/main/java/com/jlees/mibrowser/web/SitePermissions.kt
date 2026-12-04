@@ -6,8 +6,6 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.webkit.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.jlees.mibrowser.AlertButton
 import com.jlees.mibrowser.BrowserViewModel

@@ -20,7 +20,12 @@ import androidx.core.app.NotificationManagerCompat
 fun rememberNotifyAsk(): (thenSettings: Boolean) -> Unit {
     val ctx = LocalContext.current
     var thenSettings by remember { mutableStateOf(false) }
-    val openSettings = { ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)) }
+    // the app's notification settings, or (some phones have no such screen) its details page, which every phone has
+    val openSettings = {
+        runCatching { ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)) }
+            .recoverCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", ctx.packageName, null))) }
+        Unit
+    }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (!granted && thenSettings) openSettings() }
     return { orSettings ->
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) {
